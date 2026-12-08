@@ -1,0 +1,23 @@
+[
+  {
+    "ticket_id": "CMP-20261130-0001",
+    "patient_id": "P1003",
+    "visit_id": "V5007",
+    "visit_date": "2026-12-01",
+    "department": "paediatrics",
+    "department_name": "Paediatrics",
+    "doctor_id": "D06",
+    "doctor_name": "Dr. Farah Khan",
+    "complaint_text": "The paediatrics waiting area was very dirty and the washroom had no water.",
+    "category": "hygiene",
+    "category_label": "Cleanliness and hygiene",
+    "secondary_categories": [],
+    "priority": "low",
+    "assigned_team": "Facilities Management",
+    "desired_resolution": "investigation",
+    "contact_pref": "email",
+    "status": "Under review",
+    "created_at": "2026-12-01T18:20:00",
+    "target_response_by": "2026-12-11"
+  }
+]

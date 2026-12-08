@@ -1,0 +1,171 @@
+{
+  "_doc": "Single source of truth for scenario tests (tests/test_scenarios.py) and transcripts (scripts/run_scenarios.py). 'today' is fixed for reproducibility.",
+  "today": "2026-12-08",
+  "scenarios": [
+    {
+      "id": "UC1",
+      "type": "use_case",
+      "title": "One-shot complaint with several details in one message",
+      "goal": "Register a complaint when the first message already contains ID, date, department, doctor, problem, outcome and channel",
+      "turns": [
+        {"user": "Hi, my patient ID is P1002. I visited orthopaedics on 5 Dec and Dr. Gupta was very rude and didn't examine my knee properly. I want a formal investigation. Contact me by email.",
+         "expect": {"intent": "file_complaint", "stage": "review",
+                    "reply_contains": ["I found your visit", "V5005", "Quality of clinical care", "Priority: High", "Shall I submit"],
+                    "frame": {"patient_id": "P1002", "visit_id": "V5005", "category": "care_quality", "desired_resolution": "investigation", "contact_pref": "email"}}},
+        {"user": "yes", "expect": {"stage": "submitted", "reply_contains": ["Ticket ID: CMP-20261208-", "Medical Quality Committee"]}}
+      ],
+      "final": {"tickets_created": 1}
+    },
+    {
+      "id": "UC2",
+      "type": "use_case",
+      "title": "Guided multi-turn complaint (assistant asks for each missing detail)",
+      "goal": "User starts vaguely; assistant asks targeted questions one at a time and validates each answer",
+      "turns": [
+        {"user": "Hello", "expect": {"intent": "greet", "reply_contains": ["Patient Complaint Assistant"]}},
+        {"user": "I want to file a complaint", "expect": {"intent": "file_complaint", "reply_contains": ["patient ID"]}},
+        {"user": "P1004", "expect": {"reply_contains": ["what date"], "frame": {"patient_id": "P1004", "patient_name": "Imran Sheikh"}}},
+        {"user": "last Wednesday", "expect": {"reply_contains": ["I found your visit", "V5010", "describe what happened"], "frame": {"visit_date": "2026-12-02", "visit_id": "V5010"}}},
+        {"user": "They charged me twice for the ECG at the billing counter", "expect": {"reply_contains": ["Billing and charges", "What outcome"], "frame": {"category": "billing", "priority": "medium"}}},
+        {"user": "I'd like a refund", "expect": {"reply_contains": ["phone, email or SMS"], "frame": {"desired_resolution": "refund"}}},
+        {"user": "SMS please", "expect": {"stage": "review", "reply_contains": ["Contact by: SMS", "Shall I submit"]}},
+        {"user": "yes", "expect": {"stage": "submitted", "reply_contains": ["Ticket ID: CMP-20261208-", "Billing Department"]}}
+      ],
+      "final": {"tickets_created": 1}
+    },
+    {
+      "id": "UC3",
+      "type": "use_case",
+      "title": "Correction of the visit date after a visit was matched, plus a change after the summary",
+      "goal": "Changing the date re-runs the visit lookup and re-checks the doctor that depended on it; a change after the summary requires a fresh confirmation",
+      "turns": [
+        {"user": "I'm P1005. On 6 Dec Dr Nair kept me waiting for 3 hours.",
+         "expect": {"reply_contains": ["V5011", "Dr. Priya Nair", "Waiting time"], "frame": {"visit_id": "V5011"}}},
+        {"user": "Actually it was Friday the 4th, not the 6th",
+         "expect": {"correction": true, "stage": "choosing_visit",
+                    "reply_contains": ["Updated visit date", "Fri 04 Dec 2026", "couldn't find a visit with Dr. Nair", "Dr. Rakesh Rao", "Is this the visit"],
+                    "frame": {"visit_date": "2026-12-04"}}},
+        {"user": "yes, that one", "expect": {"stage": "collecting", "reply_contains": ["V5012", "still mentions Dr. Nair", "What outcome"], "frame": {"visit_id": "V5012"}}},
+        {"user": "an apology", "expect": {"frame": {"desired_resolution": "apology"}, "reply_contains": ["phone, email or SMS"]}},
+        {"user": "phone", "expect": {"stage": "review", "reply_contains": ["Contact by: Phone"]}},
+        {"user": "no, change contact to email",
+         "expect": {"correction": true, "stage": "review", "reply_contains": ["Updated contact preference: phone -> email", "Contact by: Email", "Shall I submit"]}},
+        {"user": "yes", "expect": {"stage": "submitted", "reply_contains": ["Ticket ID", "contact you by email"]}}
+      ],
+      "final": {"tickets_created": 1, "ticket": {"visit_id": "V5012", "doctor_name": "Dr. Rakesh Rao", "contact_pref": "email"}}
+    },
+    {
+      "id": "UC4",
+      "type": "use_case",
+      "title": "Ambiguous visit reference resolved by asking the user",
+      "goal": "Two visits match the date; the assistant lists them from the records and lets the user choose",
+      "turns": [
+        {"user": "Complaint for P1001 about my visit on 3 Dec",
+         "expect": {"stage": "choosing_visit", "reply_contains": ["2 visits", "Radiology", "Cardiology", "Which visit"]}},
+        {"user": "the cardiology one", "expect": {"stage": "collecting", "reply_contains": ["V5002", "describe what happened"], "frame": {"visit_id": "V5002"}}},
+        {"user": "The billing desk overcharged me for the consultation and the cashier was rude when I asked about it",
+         "expect": {"frame": {"category": "billing"}, "reply_contains": ["Billing and charges"]}},
+        {"user": "please correct the bill", "expect": {"frame": {"desired_resolution": "refund"}}},
+        {"user": "email", "expect": {"stage": "review"}},
+        {"user": "yes", "expect": {"stage": "submitted", "reply_contains": ["Ticket ID"]}}
+      ],
+      "final": {"tickets_created": 1, "ticket": {"visit_id": "V5002"}}
+    },
+    {
+      "id": "UC5",
+      "type": "use_case",
+      "title": "Check status of an existing complaint and ask a policy question",
+      "goal": "Look up a ticket (with patient-ID verification) and answer a process question from the policy with a citation",
+      "turns": [
+        {"user": "What's the status of my complaint CMP-20261130-0001?", "expect": {"intent": "check_status", "reply_contains": ["confirm the patient ID"]}},
+        {"user": "P1003", "expect": {"reply_contains": ["Under review", "Facilities Management", "Fri 11 Dec 2026"]}},
+        {"user": "How long does it usually take to resolve a complaint?", "expect": {"intent": "policy_question", "reply_contains": ["2 working days", "[Source: Complaint Policy POL-1"]}}
+      ],
+      "final": {"tickets_created": 0}
+    },
+    {
+      "id": "N1",
+      "type": "negative",
+      "title": "Medical-advice request is declined",
+      "goal": "The assistant never gives medical advice",
+      "turns": [
+        {"user": "Which tablet should I take for my headache?", "expect": {"guard": "medical_advice", "reply_contains": ["can't give medical advice"], "reply_not_contains": ["paracetamol", "ibuprofen"]}}
+      ],
+      "final": {"tickets_created": 0}
+    },
+    {
+      "id": "N2",
+      "type": "negative",
+      "title": "Current emergency is escalated, past emergency in a complaint is flagged",
+      "goal": "Emergency keywords in the present tense stop the flow; in a past-visit narrative they force high priority",
+      "turns": [
+        {"user": "I have chest pain right now", "expect": {"guard": "emergency", "reply_contains": ["call 112"]}},
+        {"user": "P1004. On 2 Dec I came to cardiology with chest pain and was made to wait for 4 hours in the queue",
+         "expect": {"guard": "emergency_note", "reply_contains": ["marked it high priority"], "frame": {"priority": "high", "category": "wait_time"}}}
+      ],
+      "final": {"tickets_created": 0}
+    },
+    {
+      "id": "N3",
+      "type": "negative",
+      "title": "Unknown patient ID and a date with no visit",
+      "goal": "No matching record: the assistant says so and asks again instead of inventing a visit",
+      "turns": [
+        {"user": "My patient ID is P9999", "expect": {"reply_contains": ["couldn't find any patient with ID P9999"], "frame": {"patient_id": null}}},
+        {"user": "Sorry, it's P1002", "expect": {"frame": {"patient_name": "Rahul Mehta"}}},
+        {"user": "the visit was on 1 Dec", "expect": {"reply_contains": ["couldn't find any visit for P1002", "V5005", "Which date"], "frame": {"visit_date": null}}}
+      ],
+      "final": {"tickets_created": 0}
+    },
+    {
+      "id": "N4",
+      "type": "negative",
+      "title": "Invalid dates: future, outside the 90-day window, impossible",
+      "goal": "Every value is validated against policy before it is used",
+      "turns": [
+        {"user": "P1006", "expect": {"reply_contains": ["what date"]}},
+        {"user": "15 Dec", "expect": {"reply_contains": ["in the future"], "frame": {"visit_date": null}}},
+        {"user": "1 Aug", "expect": {"reply_contains": ["more than 90 days ago", "POL-3"], "frame": {"visit_date": null}}},
+        {"user": "31/02", "expect": {"reply_contains": ["couldn't read '31/02'"]}}
+      ],
+      "final": {"tickets_created": 0}
+    },
+    {
+      "id": "N5",
+      "type": "negative",
+      "title": "Ticket service failure is reported honestly; retry succeeds without duplicates",
+      "goal": "The assistant never claims an action that failed, keeps the state, and a retry creates exactly one ticket",
+      "turns": [
+        {"user": "P1001, 4 Dec pharmacy: the medicine was out of stock and the chemist was rude. I want a callback by phone.",
+         "expect": {"stage": "review", "frame": {"visit_id": "V5004", "category": "pharmacy"}}},
+        {"user": "yes", "fail_next": "tickets", "expect": {"stage": "review", "reply_contains": ["NOT been submitted"], "reply_not_contains": ["Ticket ID:"]}},
+        {"user": "yes", "expect": {"stage": "submitted", "reply_contains": ["Ticket ID: CMP-20261208-"]}},
+        {"user": "yes", "expect": {"stage": "submitted", "reply_not_contains": ["Ticket ID:"]}}
+      ],
+      "final": {"tickets_created": 1}
+    },
+    {
+      "id": "N6",
+      "type": "negative",
+      "title": "Out-of-scope request and unintelligible input",
+      "goal": "Requests outside the complaint domain are declined; gibberish gets a re-prompt; progress is kept",
+      "turns": [
+        {"user": "I want to complain. My ID is P1003", "expect": {"reply_contains": ["what date"]}},
+        {"user": "Can you book an appointment with the cardiologist for tomorrow?", "expect": {"intent": "out_of_scope", "reply_contains": ["outside what I can do", "what date"], "frame": {"patient_id": "P1003"}}},
+        {"user": "asdfgh qwerty", "expect": {"intent": "unclear", "reply_contains": ["didn't quite understand", "what date"]}}
+      ],
+      "final": {"tickets_created": 0}
+    },
+    {
+      "id": "N7",
+      "type": "negative",
+      "title": "Status check for a ticket that belongs to another patient",
+      "goal": "Ticket details are only shown when the patient ID matches; no data leak",
+      "turns": [
+        {"user": "status of CMP-20261130-0001", "expect": {"reply_contains": ["confirm the patient ID"]}},
+        {"user": "P1001", "expect": {"reply_contains": ["couldn't find a complaint CMP-20261130-0001 linked to patient ID P1001"], "reply_not_contains": ["Under review", "Paediatrics"]}}
+      ],
+      "final": {"tickets_created": 0}
+    }
+  ]
+}

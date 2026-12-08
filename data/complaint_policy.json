@@ -1,0 +1,316 @@
+{
+  "_note": "SAMPLE POLICY written for coursework. Not a real hospital's policy.",
+  "version": "1.0",
+  "complaint_window_days": 90,
+  "categories": {
+    "wait_time": {
+      "label": "Waiting time / delays",
+      "team": "OPD Operations",
+      "keywords": [
+        "wait",
+        "waited",
+        "waiting",
+        "delay",
+        "delayed",
+        "late",
+        "queue",
+        "hours",
+        "slow",
+        "kept me waiting",
+        "took forever",
+        "delays"
+      ]
+    },
+    "staff_behaviour": {
+      "label": "Staff behaviour",
+      "team": "Patient Relations",
+      "keywords": [
+        "rude",
+        "rudely",
+        "behaviour",
+        "behavior",
+        "shouted",
+        "yelled",
+        "disrespect",
+        "misbehav",
+        "ignored",
+        "attitude",
+        "impolite",
+        "insult",
+        "arrogant",
+        "unprofessional"
+      ]
+    },
+    "billing": {
+      "label": "Billing and charges",
+      "team": "Billing Department",
+      "keywords": [
+        "bill",
+        "billing",
+        "billed",
+        "charged",
+        "overcharged",
+        "refund",
+        "payment",
+        "invoice",
+        "fee",
+        "fees",
+        "insurance",
+        "cashless",
+        "extra money",
+        "price"
+      ]
+    },
+    "care_quality": {
+      "label": "Quality of clinical care",
+      "team": "Medical Quality Committee",
+      "keywords": [
+        "wrong medicine",
+        "wrong medication",
+        "wrong prescription",
+        "misdiagnos",
+        "not examined",
+        "didn't examine",
+        "did not examine",
+        "careless",
+        "negligen",
+        "wrong report",
+        "wrong test",
+        "side effect",
+        "injured",
+        "injury",
+        "rushed the consultation",
+        "infection"
+      ]
+    },
+    "hygiene": {
+      "label": "Cleanliness and hygiene",
+      "team": "Facilities Management",
+      "keywords": [
+        "dirty",
+        "unclean",
+        "hygiene",
+        "unhygienic",
+        "smell",
+        "smelly",
+        "toilet",
+        "washroom",
+        "cockroach",
+        "garbage",
+        "filthy",
+        "stain",
+        "dust"
+      ]
+    },
+    "appointment": {
+      "label": "Appointment and scheduling",
+      "team": "Front Office",
+      "keywords": [
+        "appointment",
+        "rescheduled",
+        "slot",
+        "booking",
+        "not informed",
+        "cancelled my",
+        "canceled my",
+        "double booked",
+        "token"
+      ]
+    },
+    "pharmacy": {
+      "label": "Pharmacy services",
+      "team": "Pharmacy Services",
+      "keywords": [
+        "pharmacy",
+        "out of stock",
+        "not available at the pharmacy",
+        "dispensed",
+        "chemist",
+        "medicine counter",
+        "expired medicine"
+      ]
+    },
+    "other": {
+      "label": "Other",
+      "team": "Patient Relations",
+      "keywords": []
+    }
+  },
+  "priority": {
+    "high_keywords": [
+      "injury",
+      "injured",
+      "harm",
+      "wrong medicine",
+      "wrong medication",
+      "wrong prescription",
+      "negligen",
+      "fell",
+      "infection",
+      "allergic",
+      "unsafe",
+      "expired medicine",
+      "misdiagnos"
+    ],
+    "category_default": {
+      "care_quality": "high",
+      "billing": "medium",
+      "staff_behaviour": "medium",
+      "pharmacy": "medium",
+      "wait_time": "low",
+      "hygiene": "low",
+      "appointment": "low",
+      "other": "low"
+    }
+  },
+  "sla_days": {
+    "high": 2,
+    "medium": 5,
+    "low": 10
+  },
+  "resolutions": {
+    "apology": {
+      "label": "A formal apology",
+      "keywords": [
+        "apology",
+        "apologise",
+        "apologize",
+        "say sorry",
+        "sorry from"
+      ]
+    },
+    "refund": {
+      "label": "Refund / billing correction",
+      "keywords": [
+        "refund",
+        "money back",
+        "reimburse",
+        "correct the bill",
+        "billing correction",
+        "waive"
+      ]
+    },
+    "callback": {
+      "label": "A call back from Patient Relations",
+      "keywords": [
+        "call back",
+        "callback",
+        "call me back",
+        "speak to someone",
+        "talk to someone",
+        "follow up",
+        "follow-up"
+      ]
+    },
+    "investigation": {
+      "label": "A formal investigation",
+      "keywords": [
+        "investigat",
+        "inquiry",
+        "enquiry",
+        "take action",
+        "action against",
+        "look into",
+        "review the case",
+        "formal review"
+      ]
+    },
+    "record_only": {
+      "label": "Just record the complaint",
+      "keywords": [
+        "just record",
+        "just log",
+        "no specific",
+        "just register",
+        "only record"
+      ]
+    }
+  },
+  "faq": [
+    {
+      "id": "POL-1",
+      "title": "How long does it take to resolve a complaint?",
+      "keywords": [
+        "how long",
+        "time",
+        "resolve",
+        "resolution time",
+        "when will",
+        "days",
+        "sla",
+        "turnaround"
+      ],
+      "text": "Every complaint is acknowledged immediately with a ticket ID. The target response time depends on priority: high priority within 2 working days, medium within 5 working days and low within 10 working days."
+    },
+    {
+      "id": "POL-2",
+      "title": "What happens after I submit a complaint?",
+      "keywords": [
+        "what happens",
+        "next",
+        "after",
+        "process",
+        "who will",
+        "handle",
+        "steps"
+      ],
+      "text": "Your ticket is routed to the team responsible for the complaint category (for example Billing Department or Patient Relations). The team reviews the visit record, may contact you using your preferred channel, and records the outcome on the ticket."
+    },
+    {
+      "id": "POL-3",
+      "title": "Can I complain about an old visit?",
+      "keywords": [
+        "old visit",
+        "old",
+        "months ago",
+        "long ago",
+        "time limit",
+        "window",
+        "deadline",
+        "how old",
+        "last year"
+      ],
+      "text": "Complaints can be raised for visits within the last 90 days. For older visits, please write to the Patient Relations office directly."
+    },
+    {
+      "id": "POL-4",
+      "title": "How is my complaint prioritised?",
+      "keywords": [
+        "priority",
+        "prioritised",
+        "prioritized",
+        "urgent",
+        "serious",
+        "high priority"
+      ],
+      "text": "Complaints involving patient safety (for example wrong medication, injury or infection) are high priority. Billing, staff behaviour and pharmacy complaints are medium priority by default. Other complaints are low priority."
+    },
+    {
+      "id": "POL-5",
+      "title": "Is my complaint confidential? Will it affect my treatment?",
+      "keywords": [
+        "confidential",
+        "privacy",
+        "private",
+        "affect my treatment",
+        "retaliation",
+        "anonymous",
+        "who can see"
+      ],
+      "text": "Complaints are visible only to the Patient Relations office and the team assigned to resolve them. Raising a complaint never affects your access to treatment."
+    },
+    {
+      "id": "POL-6",
+      "title": "Can I escalate if I am not satisfied?",
+      "keywords": [
+        "escalate",
+        "escalation",
+        "not satisfied",
+        "unsatisfied",
+        "appeal",
+        "higher authority"
+      ],
+      "text": "If you are not satisfied with the resolution, reply on the same ticket within 15 days to request escalation to the Medical Superintendent's office."
+    }
+  ]
+}

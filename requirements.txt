@@ -1,0 +1,9 @@
+# Core (required)
+pydantic==2.14.4
+python-dotenv==1.2.4
+# UI (required for `streamlit run app.py`)
+streamlit==1.68.0
+# LLM NLU backend (optional: only needed with NLU_BACKEND=llm)
+anthropic==2.18.0
+# Tests
+pytest==9.2.0

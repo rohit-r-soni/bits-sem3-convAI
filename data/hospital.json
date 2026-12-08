@@ -1,0 +1,48 @@
+{
+  "_note": "SYNTHETIC DATA ONLY. All names, IDs, phone numbers and emails are fictitious and generated for coursework.",
+  "hospital": "Sunrise Multispeciality Hospital (fictitious)",
+  "departments": [
+    {"id": "cardiology", "name": "Cardiology", "synonyms": ["cardiology", "cardio", "cardiac", "heart opd", "heart department"]},
+    {"id": "orthopaedics", "name": "Orthopaedics", "synonyms": ["orthopaedics", "orthopedics", "ortho", "bone department", "orthopaedic", "orthopedic"]},
+    {"id": "general_medicine", "name": "General Medicine", "synonyms": ["general medicine", "general physician", "gp", "medicine opd", "general opd"]},
+    {"id": "paediatrics", "name": "Paediatrics", "synonyms": ["paediatrics", "pediatrics", "paediatric", "pediatric", "child specialist", "children's opd"]},
+    {"id": "dermatology", "name": "Dermatology", "synonyms": ["dermatology", "derma", "skin department", "skin opd", "skin clinic"]},
+    {"id": "radiology", "name": "Radiology", "synonyms": ["radiology", "x-ray", "xray", "mri", "ct scan", "ultrasound", "scan department"]},
+    {"id": "pathology_lab", "name": "Pathology Lab", "synonyms": ["pathology", "pathology lab", "lab", "laboratory", "blood test", "sample collection"]},
+    {"id": "pharmacy", "name": "Pharmacy", "synonyms": ["pharmacy", "chemist", "medicine counter", "dispensary"]}
+  ],
+  "doctors": [
+    {"id": "D01", "name": "Dr. Anil Rao", "department": "cardiology"},
+    {"id": "D02", "name": "Dr. Meera Iyer", "department": "cardiology"},
+    {"id": "D03", "name": "Dr. Sanjay Gupta", "department": "orthopaedics"},
+    {"id": "D04", "name": "Dr. Priya Nair", "department": "general_medicine"},
+    {"id": "D05", "name": "Dr. Rakesh Rao", "department": "general_medicine"},
+    {"id": "D06", "name": "Dr. Farah Khan", "department": "paediatrics"},
+    {"id": "D07", "name": "Dr. Vikram Shah", "department": "dermatology"},
+    {"id": "D08", "name": "Dr. Lata Menon", "department": "radiology"}
+  ],
+  "patients": [
+    {"id": "P1001", "name": "Asha Verma", "phone": "+91-90000-00001", "email": "asha.verma@example.com"},
+    {"id": "P1002", "name": "Rahul Mehta", "phone": "+91-90000-00002", "email": "rahul.mehta@example.com"},
+    {"id": "P1003", "name": "Kavya Reddy", "phone": "+91-90000-00003", "email": "kavya.reddy@example.com"},
+    {"id": "P1004", "name": "Imran Sheikh", "phone": "+91-90000-00004", "email": "imran.sheikh@example.com"},
+    {"id": "P1005", "name": "Neha Kulkarni", "phone": "+91-90000-00005", "email": "neha.kulkarni@example.com"},
+    {"id": "P1006", "name": "Arjun Das", "phone": "+91-90000-00006", "email": "arjun.das@example.com"}
+  ],
+  "visits": [
+    {"id": "V5001", "patient_id": "P1001", "date": "2026-11-14", "department": "general_medicine", "doctor_id": "D04", "type": "OPD"},
+    {"id": "V5002", "patient_id": "P1001", "date": "2026-12-03", "department": "cardiology", "doctor_id": "D01", "type": "OPD"},
+    {"id": "V5003", "patient_id": "P1001", "date": "2026-12-03", "department": "radiology", "doctor_id": "D08", "type": "Diagnostics"},
+    {"id": "V5004", "patient_id": "P1001", "date": "2026-12-04", "department": "pharmacy", "doctor_id": null, "type": "Pharmacy"},
+    {"id": "V5005", "patient_id": "P1002", "date": "2026-12-05", "department": "orthopaedics", "doctor_id": "D03", "type": "OPD"},
+    {"id": "V5006", "patient_id": "P1002", "date": "2026-11-28", "department": "general_medicine", "doctor_id": "D05", "type": "OPD"},
+    {"id": "V5007", "patient_id": "P1003", "date": "2026-12-01", "department": "paediatrics", "doctor_id": "D06", "type": "OPD"},
+    {"id": "V5008", "patient_id": "P1003", "date": "2026-12-04", "department": "pathology_lab", "doctor_id": null, "type": "Diagnostics"},
+    {"id": "V5009", "patient_id": "P1004", "date": "2026-11-20", "department": "dermatology", "doctor_id": "D07", "type": "OPD"},
+    {"id": "V5010", "patient_id": "P1004", "date": "2026-12-02", "department": "cardiology", "doctor_id": "D02", "type": "OPD"},
+    {"id": "V5011", "patient_id": "P1005", "date": "2026-12-06", "department": "general_medicine", "doctor_id": "D04", "type": "OPD"},
+    {"id": "V5012", "patient_id": "P1005", "date": "2026-12-04", "department": "general_medicine", "doctor_id": "D05", "type": "OPD"},
+    {"id": "V5013", "patient_id": "P1006", "date": "2026-08-01", "department": "orthopaedics", "doctor_id": "D03", "type": "OPD"},
+    {"id": "V5014", "patient_id": "P1006", "date": "2026-12-07", "department": "pharmacy", "doctor_id": null, "type": "Pharmacy"}
+  ]
+}
