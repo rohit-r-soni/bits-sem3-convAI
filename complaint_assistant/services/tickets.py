@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Optional
 
 from ..models import Ticket
-from .errors import ServiceError
+from .errors import FailureInjectionMixin, ServiceError
 
 
 def add_working_days(start: date, days: int) -> date:
@@ -21,7 +21,14 @@ def add_working_days(start: date, days: int) -> date:
     return d
 
 
-class TicketService:
+class TicketService(FailureInjectionMixin):
+    SERVICE_NAME = "tickets"
+    FAILURE_MESSAGE = "Complaint ticketing system did not respond (HTTP 503)."
+
+    #: Ticket lifecycle, in order. "Registered" is set on creation by this service;
+    #: the later stages are set by the complaint-handling teams via `update_status`.
+    STATUSES = ("Registered", "Under review", "Resolved", "Closed")
+
     def __init__(self, store_file: Path, seed_file: Optional[Path] = None):
         self.store_file = Path(store_file)
         self.store_file.parent.mkdir(parents=True, exist_ok=True)
@@ -30,7 +37,6 @@ class TicketService:
                 shutil.copy(seed_file, self.store_file)
             else:
                 self.store_file.write_text("[]", encoding="utf-8")
-        self.fail_next = 0  # failure injection: number of upcoming calls that should fail
 
     # ------------------------------------------------------------------ storage
     def _load(self) -> list[Ticket]:
@@ -41,11 +47,6 @@ class TicketService:
         tmp = self.store_file.with_suffix(".tmp")
         tmp.write_text(json.dumps(payload, indent=2), encoding="utf-8")
         tmp.replace(self.store_file)  # atomic on POSIX: never leaves a half-written store
-
-    def _maybe_fail(self) -> None:
-        if self.fail_next > 0:
-            self.fail_next -= 1
-            raise ServiceError("tickets", "Complaint ticketing system did not respond (HTTP 503).")
 
     # ------------------------------------------------------------------ API
     def next_ticket_id(self, today: date, tickets: list[Ticket]) -> str:
@@ -68,10 +69,25 @@ class TicketService:
         self._save(tickets)
         return ticket
 
+    def update_status(self, ticket_id: str, status: str) -> Ticket:
+        """Move a ticket to a new lifecycle status (mock CRM write). Persists atomically."""
+        if status not in self.STATUSES:
+            raise ValueError(f"Unknown ticket status {status!r}. Allowed: {', '.join(self.STATUSES)}")
+        self._maybe_fail()
+        tickets = self._load()
+        ticket = next((t for t in tickets if t.ticket_id == ticket_id.upper()), None)
+        if ticket is None:
+            raise ServiceError("tickets", f"Ticket {ticket_id.upper()} not found.",
+                               status_code=404, retryable=False)
+        ticket.status = status
+        self._save(tickets)
+        return ticket
+
     def get_ticket(self, ticket_id: str) -> Optional[Ticket]:
         self._maybe_fail()
         return next((t for t in self._load() if t.ticket_id == ticket_id.upper()), None)
 
     def list_tickets(self, patient_id: Optional[str] = None) -> list[Ticket]:
+        """Inspection helper for the CLI / scenario runner; not part of the failure-injected API."""
         tickets = self._load()
         return [t for t in tickets if patient_id is None or t.patient_id == patient_id]

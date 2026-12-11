@@ -28,6 +28,13 @@ def test_records_failure_injection(records):
     assert records.get_patient("P1001").name == "Asha Verma"   # next call works again
 
 
+def test_service_error_metadata(records):
+    records.inject_failures()
+    with pytest.raises(ServiceError) as exc:
+        records.get_patient("P1001")
+    assert (exc.value.service, exc.value.status_code, exc.value.retryable) == ("records", 503, True)
+
+
 def _fields():
     return dict(patient_id="P1001", visit_id="V5002", visit_date=date(2026, 12, 3), department="cardiology",
                 department_name="Cardiology", doctor_id="D01", doctor_name="Dr. Anil Rao", complaint_text="Long wait",
@@ -51,6 +58,28 @@ def test_ticket_failure_writes_nothing(tmp_path):
     with pytest.raises(ServiceError):
         svc.create_ticket(_fields(), TODAY, sla_days=10)
     assert svc.list_tickets() == []
+
+
+def test_update_status_persists_and_validates(tmp_path):
+    svc = TicketService(tmp_path / "t.json")
+    t = svc.create_ticket(_fields(), TODAY, sla_days=10)
+    assert svc.update_status(t.ticket_id, "Under review").status == "Under review"
+    reloaded = TicketService(tmp_path / "t.json")                             # persisted to disk
+    assert reloaded.get_ticket(t.ticket_id).status == "Under review"
+    with pytest.raises(ValueError):
+        svc.update_status(t.ticket_id, "Done")                                # not a lifecycle status
+
+
+def test_update_status_failure_and_missing_ticket(tmp_path):
+    svc = TicketService(tmp_path / "t.json")
+    t = svc.create_ticket(_fields(), TODAY, sla_days=10)
+    svc.inject_failures()
+    with pytest.raises(ServiceError):
+        svc.update_status(t.ticket_id, "Resolved")
+    assert svc.get_ticket(t.ticket_id).status == "Registered"                 # failure wrote nothing
+    with pytest.raises(ServiceError) as exc:
+        svc.update_status("CMP-20261208-9999", "Resolved")
+    assert exc.value.status_code == 404 and not exc.value.retryable
 
 
 def test_sla_counts_working_days():

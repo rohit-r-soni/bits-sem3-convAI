@@ -7,10 +7,13 @@ from pathlib import Path
 from typing import Optional
 
 from ..models import Doctor, Patient, Visit
-from .errors import ServiceError
+from .errors import FailureInjectionMixin
 
 
-class HospitalRecordsService:
+class HospitalRecordsService(FailureInjectionMixin):
+    SERVICE_NAME = "records"
+    FAILURE_MESSAGE = "Hospital records service is temporarily unavailable."
+
     def __init__(self, data_file: Path):
         raw = json.loads(Path(data_file).read_text(encoding="utf-8"))
         self.hospital_name: str = raw["hospital"]
@@ -18,14 +21,8 @@ class HospitalRecordsService:
         self.doctors: dict[str, Doctor] = {d["id"]: Doctor(**d) for d in raw["doctors"]}
         self.patients: dict[str, Patient] = {p["id"]: Patient(**p) for p in raw["patients"]}
         self.visits: list[Visit] = [Visit(**v) for v in raw["visits"]]
-        self.fail_next = 0  # failure injection for testing error handling
 
     # ------------------------------------------------------------------ helpers
-    def _maybe_fail(self) -> None:
-        if self.fail_next > 0:
-            self.fail_next -= 1
-            raise ServiceError("records", "Hospital records service is temporarily unavailable.")
-
     def department_name(self, dept_id: Optional[str]) -> str:
         if not dept_id:
             return "Unknown department"
